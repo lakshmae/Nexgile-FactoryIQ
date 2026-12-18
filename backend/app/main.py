@@ -1,4 +1,5 @@
 import logging
+import os
 from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -52,6 +53,9 @@ logger = logging.getLogger("factoryiq")
 async def lifespan(app: FastAPI):
     init_db()
     settings.upload_path.mkdir(parents=True, exist_ok=True)
+    if os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"):
+        from app.seed import seed_database
+        seed_database()
     logger.info("Nexgile-FactoryIQ API started in %s mode.", settings.APP_ENV)
     yield
     logger.info("Nexgile-FactoryIQ API shutting down.")
